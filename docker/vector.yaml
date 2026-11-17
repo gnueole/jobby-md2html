@@ -72,6 +72,180 @@ transforms:
         .message = msg
       }
 
+  # Every log line used to reach Axiom as a bare `message`, and each monitor and
+  # the Telegram relay re-derived "is this an error?" with its own string
+  # matching: `contains "fail"` caught a scanner asking for /fail, nginx's 404s
+  # counted as errors, and n8n's schema warnings fired the error-spike monitor
+  # every hour. The decision is now taken once, here, and stored as fields:
+  #
+  #   log_source  traefik_access | traefik | nginx_access | nginx_error |
+  #               uvicorn | app
+  #   level       error | warn | info | debug
+  #   category    http | scan | platform | noise | app
+  #   noise       true for a line known to be harmless
+  #   http_status / http_method / http_path / http_host  when the line is a
+  #               request
+  #   signature   for warn and error: the first line with numbers folded to #,
+  #               so the same failure groups under one key
+  #
+  # Rules of thumb: a 5xx is an error and a 4xx a warning, unless the path is a
+  # well-known scanner probe (category scan, info, noise). nginx's "open() ...
+  # No such file or directory" is the 404 already in the access log, so noise.
+  classify:
+    type: "remap"
+    inputs:
+      - "anonymize_client_ips"
+    source: |
+      msg = to_string(.message) ?? ""
+      .log_source = "app"
+      .level = "info"
+      .category = "app"
+      .noise = false
+      status = 0
+
+      if starts_with(msg, "{") {
+        parsed, err = parse_json(msg)
+        if err == null && is_object(parsed) {
+          p = object!(parsed)
+          if exists(p.DownstreamStatus) {
+            .log_source = "traefik_access"
+            status = to_int(p.DownstreamStatus) ?? 0
+            .http_host = p.RequestHost
+            .http_method = p.RequestMethod
+            .http_path = p.RequestPath
+          } else if exists(p.level) {
+            .log_source = "traefik"
+            .category = "platform"
+            lvl = downcase(to_string(p.level) ?? "info")
+            if includes(["error", "fatal", "panic"], lvl) {
+              .level = "error"
+            } else if includes(["warn", "warning"], lvl) {
+              .level = "warn"
+            } else if includes(["debug", "trace"], lvl) {
+              .level = "debug"
+            }
+            # Traefik announces every release; nothing to act on from a log.
+            if contains(to_string(p.message) ?? "", "A new release of Traefik") {
+              .noise = true
+            }
+          }
+        }
+      } else if match(msg, r'^\S+ - \S+ \[') {
+        .log_source = "nginx_access"
+        r, err = parse_regex(msg, r'^\S+ - \S+ \[[^\]]+\] "(?P<method>\S+) (?P<path>\S+)[^"]*" (?P<status>\d{3}) ')
+        if err == null {
+          status = to_int(r.status) ?? 0
+          .http_method = r.method
+          .http_path = r.path
+        }
+      } else if match(msg, r'^\d{4}/\d\d/\d\d \d\d:\d\d:\d\d \[') {
+        .log_source = "nginx_error"
+        .category = "platform"
+        r, err = parse_regex(msg, r'^\S+ \S+ \[(?P<lvl>\w+)\]')
+        lvl = if err == null { string!(r.lvl) } else { "error" }
+        if includes(["error", "crit", "alert", "emerg"], lvl) {
+          .level = "error"
+        } else if lvl == "warn" {
+          .level = "warn"
+        }
+        if contains(msg, "No such file or directory") {
+          .level = "info"
+          .category = "http"
+          .noise = true
+        }
+      } else if match(msg, r'^INFO:\s+\S+ - "') {
+        .log_source = "uvicorn"
+        r, err = parse_regex(msg, r'^INFO:\s+\S+ - "(?P<method>\S+) (?P<path>\S+)[^"]*" (?P<status>\d{3})')
+        if err == null {
+          status = to_int(r.status) ?? 0
+          .http_method = r.method
+          .http_path = r.path
+        }
+      } else {
+        first = to_string(split(msg, "\n")[0])
+        if match(first, r'^(ERROR|CRITICAL)\b') {
+          .level = "error"
+        } else if match(first, r'^(WARNING|WARN)\b') {
+          .level = "warn"
+        } else if match(msg, r'(?i)\b(error|exception|traceback|fatal|panic)\b|\bfailed\b') {
+          .level = "error"
+        } else if match(first, r'(?i)\bwarn(ing)?\b') {
+          .level = "warn"
+        }
+
+        # n8n prints these on its own, and none needs an action:
+        # - two "Recursive reference detected" warnings per call to its MCP
+        #   server, from the JSON schema of its own tools (358 lines in the week
+        #   to 2026-11-17, all of n8n's stderr, and every error-spike alert of
+        #   that day)
+        # - the Python task runner it is not configured to start
+        # - the deprecation notice printed at every boot
+        # - its bot blocker turning away crawlers ("Blocked GET / for ...")
+        if contains(msg, "Recursive reference detected") {
+          .level = "debug"
+          .category = "noise"
+          .noise = true
+        } else if contains(msg, "Python task runner") || starts_with(msg, "There are deprecations") {
+          .level = "warn"
+          .category = "noise"
+          .noise = true
+        } else if starts_with(msg, "Blocked GET ") {
+          .level = "info"
+          .category = "scan"
+          .noise = true
+        }
+      }
+
+      if status > 0 {
+        .category = "http"
+        .http_status = status
+        if status >= 500 {
+          .level = "error"
+        } else if status >= 400 {
+          .level = "warn"
+        }
+        path = to_string(.http_path) ?? ""
+        # Scanners: a 4xx on a path no site here has ever served.
+        if status >= 400 && status < 500 && match(path, r'(?i)(\.php|\.asp|/wp-|/\.git|/\.env|/cgi-bin|/vendor/|/xmlrpc|/phpmyadmin|/\.aws|/\.ssh)') {
+          .level = "info"
+          .category = "scan"
+          .noise = true
+        }
+        # A GET on an n8n webhook is a crawler: every caller here POSTs, and n8n
+        # answers the GET with a 500 that is not a failure of anything.
+        if status >= 500 && .http_method == "GET" && starts_with(path, "/webhook/") {
+          .level = "warn"
+          .category = "scan"
+          .noise = true
+        }
+        # Uptime probes: hundreds a day, and only their absence would matter.
+        if status < 400 && path == "/healthz" {
+          .drop = true
+        }
+      }
+
+      if .noise == true && .category == "noise" && .level == "debug" {
+        .drop = true
+      }
+
+      if includes(["error", "warn"], .level) {
+        sig = to_string(split(msg, "\n")[0])
+        sig = replace(sig, r'\d+', "#")
+        if strlen(sig) > 160 {
+          sig = slice!(sig, 0, 160)
+        }
+        .signature = sig
+      }
+
+  # The two kinds of line dropped above: n8n's per-call schema warnings and
+  # 2xx /healthz probes. Together they were 1,772 of 21,876 lines (8%) in the
+  # week to 2026-11-17, and neither has ever carried information.
+  drop_noise:
+    type: "filter"
+    inputs:
+      - "classify"
+    condition: '.drop != true'
+
   # Telemetry used to go from the HTTP source straight to the sink: nothing
   # normalised it, so every application had picked its own vocabulary. Over 552
   # events the event name lived under four fields — eventType (jobby, 450),
@@ -122,7 +296,7 @@ sinks:
   axiom_sink:
     type: "http"
     inputs:
-      - "anonymize_client_ips"
+      - "drop_noise"
     uri: "https://eu-central-1.aws.edge.axiom.co/v1/ingest/${AXIOM_DATASET}"
     encoding:
       codec: "json"

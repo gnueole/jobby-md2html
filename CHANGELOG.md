@@ -10,6 +10,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Vector classifies every log line before Axiom sees it.** Each monitor and
+  the Telegram relay used to decide "is this an error?" with its own string
+  matching, so a scanner asking for `/fail` counted, nginx's 404s counted, and
+  n8n's schema warnings fired the error-spike monitor all day on 2026-11-17.
+  A `classify` transform now adds `log_source`, `level` (error, warn, info,
+  debug), `category` (http, scan, platform, noise, app), `noise`, the request
+  fields (`http_status`, `http_method`, `http_path`, `http_host`) and, for
+  warnings and errors, a `signature` that groups the same failure under one
+  key. A 5xx is an error, a 4xx a warning, a 4xx on a scanner path (`.php`,
+  `/wp-`, `/.git`, `/.env`…) is scan noise, and so is a crawler's GET on an n8n
+  webhook.
+- **Two kinds of line no longer leave the VPS.** n8n's "Recursive reference
+  detected", printed twice per call to its MCP server, and Traefik's 2xx
+  `/healthz` probes: 1,772 of 21,876 lines in the week to 2026-11-17, none of
+  them ever informative. 13 new tests in `docker/vector.tests.yaml` cover the
+  rules; `make vector-test` passes, 19 of 19.
+
 ### Security
 
 - **The webhook token leaked in August is rotated.** The n8n credential that

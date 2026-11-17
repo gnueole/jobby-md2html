@@ -91,3 +91,190 @@ tests:
           - type: "vrl"
             source: |
               assert!(!exists(.environment))
+
+  # --- classify / drop_noise -------------------------------------------------
+
+  - name: "classify: a Traefik 200 is an info http line with its request fields"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: '{"DownstreamStatus":200,"RequestHost":"eole.me","RequestMethod":"GET","RequestPath":"/blog/","level":"info"}'
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.log_source, "traefik_access")
+              assert_eq!(.level, "info")
+              assert_eq!(.category, "http")
+              assert_eq!(.http_status, 200)
+              assert_eq!(.http_host, "eole.me")
+              assert_eq!(.noise, false)
+              assert!(!exists(.signature))
+
+  - name: "classify: a Traefik 502 is an error with a signature"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: '{"DownstreamStatus":502,"RequestHost":"n8n.eole.me","RequestMethod":"POST","RequestPath":"/mcp-server/http"}'
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.level, "error")
+              assert_eq!(.noise, false)
+              assert!(exists(.signature))
+
+  - name: "drop_noise: a 2xx /healthz probe never leaves the VPS"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: '{"DownstreamStatus":200,"RequestHost":"n8n.eole.me","RequestMethod":"GET","RequestPath":"/healthz"}'
+    no_outputs_from:
+      - "drop_noise"
+
+  - name: "classify: a crawler's GET on an n8n webhook is scan noise, not an error"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: '{"DownstreamStatus":500,"RequestHost":"n8n.eole.me","RequestMethod":"GET","RequestPath":"/webhook/feedback"}'
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.level, "warn")
+              assert_eq!(.category, "scan")
+              assert_eq!(.noise, true)
+
+  - name: "classify: Traefik's own release notice is a noisy warning"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: '{"level":"warn","time":"2026-11-17T08:38:58Z","message":"A new release of Traefik has been found: 3.7.19. Please consider updating."}'
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.log_source, "traefik")
+              assert_eq!(.level, "warn")
+              assert_eq!(.noise, true)
+
+  - name: "classify: a 404 on /wp-login.php is a scan, not a warning"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: '172.16.5.11 - - [17/Nov/2026:13:06:56 +0000] "GET /wp-login.php HTTP/1.1" 404 153 "-" "Mozilla/5.0" "54.236.1.0"'
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.log_source, "nginx_access")
+              assert_eq!(.http_status, 404)
+              assert_eq!(.level, "info")
+              assert_eq!(.category, "scan")
+              assert_eq!(.noise, true)
+
+  - name: "classify: a 404 on a real path stays a warning"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: '172.16.5.11 - - [17/Nov/2026:13:06:56 +0000] "GET /blog/missing/ HTTP/1.1" 404 153 "-" "Mozilla/5.0" "54.236.1.0"'
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.level, "warn")
+              assert_eq!(.noise, false)
+
+  - name: "classify: nginx's open() failed line is the 404 again, so noise"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: '2026/11/06 21:46:02 [error] 22#22: *797 open() "/usr/share/nginx/html/dist/css/main.css" failed (2: No such file or directory), client: 172.16.5.11'
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.log_source, "nginx_error")
+              assert_eq!(.level, "info")
+              assert_eq!(.noise, true)
+
+  - name: "classify: a uvicorn 500 is an error"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: 'INFO:     172.16.5.2:46412 - "POST /api/parse-url HTTP/1.1" 500 Internal Server Error'
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.log_source, "uvicorn")
+              assert_eq!(.http_status, 500)
+              assert_eq!(.level, "error")
+
+  - name: "drop_noise: n8n's Recursive reference warning is dropped"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: 'Recursive reference detected at #/properties/config/properties/tools/items/anyOf/1! Defaulting to any'
+    no_outputs_from:
+      - "drop_noise"
+
+  - name: "classify: an n8n stack trace is an error, its signature is the first line"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: "Error: getaddrinfo EAI_AGAIN api.axiom.co\n    at GetAddrInfoReqWrap.onlookup (node:dns:110:26)"
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.level, "error")
+              assert_eq!(.signature, "Error: getaddrinfo EAI_AGAIN api.axiom.co")
+
+  - name: "classify: n8n's routine auth line stays info"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: "Inbound authentication accepted"
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.level, "info")
+              assert_eq!(.noise, false)
+
+  - name: "classify: a Python WARNING with a traceback is a warning, not an error"
+    inputs:
+      - insert_at: "classify"
+        type: "log"
+        log_fields:
+          message: "WARNING:    POST /api/parse-url answered 404 UPSTREAM_NOT_FOUND\n  Traceback (most recent call last):\n    File \"/app/server.py\", line 164"
+    outputs:
+      - extract_from: "drop_noise"
+        conditions:
+          - type: "vrl"
+            source: |
+              assert_eq!(.level, "warn")
+              assert_eq!(.signature, "WARNING:    POST /api/parse-url answered # UPSTREAM_NOT_FOUND")
