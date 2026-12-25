@@ -134,8 +134,7 @@ function bindDeveloperToolsEvents() {
 
     const triggerUpdateLinks = () => {
         updateBookmarkletLinks(
-            prodWebhookUrl.value, prodWebhookToken.value,
-            devWebhookUrl.value, devWebhookToken.value,
+            prodWebhookUrl.value, devWebhookUrl.value,
             bookmarkletDragLinkProd, bookmarkletDragLinkDev
         );
     };

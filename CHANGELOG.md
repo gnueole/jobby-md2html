@@ -10,6 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The LinkedIn bookmarklet no longer carries the webhook token.** It used to
+  bake the token into its own code and pass it in the query string of
+  `bookmarklet-helper.html`, so it landed in Traefik's access log, in Axiom and
+  in the browser history. The helper now reads `prod_webhook_token` (or
+  `dev_webhook_token`) from the editor's localStorage, which the Developer panel
+  fills, and the bookmarklet sends its job data after `#`, which never reaches a
+  server. A token rotation no longer means reinstalling the bookmarklet: saving
+  the new value in the panel is enough. Old bookmarklets still work, with the
+  saved token, and their address is rewritten without it. With no token saved in
+  the browser, the helper says so instead of failing on a 403.
+
 ### Changed
 
 - **Vector classifies every log line before Axiom sees it.** Each monitor and
