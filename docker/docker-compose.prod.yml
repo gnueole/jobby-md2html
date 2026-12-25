@@ -3,7 +3,7 @@ name: jobby-prod
 services:
   # The MCP server for Notion; n8n reaches it at http://mcp-notion:3000
   mcp-notion:
-    image: mcp/notion:latest 
+    image: mcp/notion:latest
     container_name: mcp-notion
     restart: unless-stopped
     command: --transport http --disable-auth
@@ -18,7 +18,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.25'
+          cpus: "0.25"
           memory: 256M
 
   # Le moteur de rendu PDF (Gotenberg)
@@ -37,7 +37,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1.0'
+          cpus: "1.0"
           memory: 512M
 
   # Jobby ATS Markdown Resume Editor
@@ -61,7 +61,7 @@ services:
       - "traefik.http.routers.jobby.tls=true"
       - "traefik.http.routers.jobby.tls.certresolver=letsencrypt"
       - "traefik.http.services.jobby.loadbalancer.server.port=3000"
-      
+
       # Redirection from cv.yourdomain.com -> jobby.yourdomain.com
       - "traefik.http.routers.jobby-redirect.rule=Host(`${JOBBY_REDIRECT_SUBDOMAIN:-cv}.${ROOT_DOMAIN:-eole.me}`)"
       - "traefik.http.routers.jobby-redirect.entrypoints=websecure"
@@ -83,7 +83,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.25'
+          cpus: "0.25"
           memory: 256M
 
 networks:

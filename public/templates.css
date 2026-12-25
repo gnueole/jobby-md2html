@@ -9,38 +9,51 @@
 
 /* The A4 Canvas Sheet Simulator (Screen-only) */
 .a4-sheet {
-    display: flex;
-    flex-direction: column;
-    background-color: var(--resume-color-bg, #ffffff);
-    color: var(--resume-color-body, #334155);
-    font-family: var(--resume-font-family, 'Raleway', sans-serif);
-    font-size: var(--resume-font-size, 14px);
-    line-height: var(--resume-line-height, 1.45);
-    
-    padding: var(--resume-margin-y, 25px) var(--resume-margin-x, 30px);
-    
-    width: 210mm;
-    min-height: 297mm;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-    border-radius: 4px;
-    box-sizing: border-box;
-    text-align: left;
-    
-    /* Smooth transitions for slider adjustments */
-    transition: padding 0.15s ease-out, border 0.15s ease, background 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--resume-color-bg, #ffffff);
+  color: var(--resume-color-body, #334155);
+  font-family: var(--resume-font-family, "Raleway", sans-serif);
+  font-size: var(--resume-font-size, 14px);
+  line-height: var(--resume-line-height, 1.45);
+
+  padding: var(--resume-margin-y, 25px) var(--resume-margin-x, 30px);
+
+  width: 210mm;
+  min-height: 297mm;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  box-sizing: border-box;
+  text-align: left;
+
+  /* Smooth transitions for slider adjustments */
+  transition:
+    padding 0.15s ease-out,
+    border 0.15s ease,
+    background 0.15s ease;
 }
 
 /* Cosmetic Toggles styling for the Sidebar Column (in 2-column mode) */
 .a4-sheet.has-shadow .resume-sidebar-col {
-    box-shadow: 0 4px var(--column-shadow-distance, 10px) color-mix(in srgb, var(--column-shadow-color, #000000) 15%, transparent) !important;
+  box-shadow: 0 4px var(--column-shadow-distance, 10px)
+    color-mix(in srgb, var(--column-shadow-color, #000000) 15%, transparent) !important;
 }
 
 .a4-sheet.has-border .resume-sidebar-col {
-    border: var(--column-border-width, 2px) solid color-mix(in srgb, var(--resume-color-accent, #0d9488) var(--column-border-opacity, 100%), transparent) !important;
+  border: var(--column-border-width, 2px) solid
+    color-mix(
+      in srgb,
+      var(--resume-color-accent, #0d9488) var(--column-border-opacity, 100%),
+      transparent
+    ) !important;
 }
 
 .a4-sheet.has-gradient .resume-sidebar-col {
-    background: linear-gradient(135deg, var(--resume-sidebar-bg, #2d3748) 0%, var(--column-gradient-color, #000000) var(--column-gradient-length, 150%)) !important;
+  background: linear-gradient(
+    135deg,
+    var(--resume-sidebar-bg, #2d3748) 0%,
+    var(--column-gradient-color, #000000) var(--column-gradient-length, 150%)
+  ) !important;
 }
 
 /* Column Font Adjustments (Expert settings) */
@@ -49,244 +62,247 @@
 .resume-sidebar-col.column-font-smaller li,
 .resume-sidebar-col.column-font-smaller span,
 .resume-sidebar-col.column-font-smaller a {
-    font-size: calc(var(--resume-font-size, 14px) * 0.82) !important;
+  font-size: calc(var(--resume-font-size, 14px) * 0.82) !important;
 }
 
 .resume-sidebar-col.column-font-smaller h2,
 .resume-sidebar-col.column-font-smaller h3 {
-    font-size: calc(var(--resume-font-size, 14px) * var(--resume-heading-scale, 1.6) * 0.65) !important;
+  font-size: calc(
+    var(--resume-font-size, 14px) * var(--resume-heading-scale, 1.6) * 0.65
+  ) !important;
 }
 
 .resume-sidebar-col.column-font-alternative,
 .resume-sidebar-col.column-font-alternative * {
-    font-family: 'Inter', sans-serif !important;
+  font-family: "Inter", sans-serif !important;
 }
 
 /* 2-Column Layout CSS Rules */
 .resume-columns {
-    display: grid;
-    grid-template-columns: calc(var(--column-split-main, 58%) - 10px) calc(var(--column-split-sidebar, 42%) - 10px);
-    gap: 20px;
-    align-items: stretch;
-    margin-top: 16px;
-    flex-grow: 1;
+  display: grid;
+  grid-template-columns: calc(var(--column-split-main, 58%) - 10px) calc(
+      var(--column-split-sidebar, 42%) - 10px
+    );
+  gap: 20px;
+  align-items: stretch;
+  margin-top: 16px;
+  flex-grow: 1;
 }
 
 .resume-columns.sidebar-left {
-    grid-template-columns: var(--column-split-sidebar, 1.3fr) var(--column-split-main, 1.7fr);
+  grid-template-columns: var(--column-split-sidebar, 1.3fr) var(--column-split-main, 1.7fr);
 }
 
 .resume-columns.sidebar-left .resume-sidebar-col {
-    grid-column: 1;
+  grid-column: 1;
 }
 
 .resume-columns.sidebar-left .resume-main-col {
-    grid-column: 2;
+  grid-column: 2;
 }
 
-
 .resume-main-col {
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--resume-section-spacing, 12px);
-    padding-top: 18px; /* Alignment with sidebar's padding-top */
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--resume-section-spacing, 12px);
+  padding-top: 18px; /* Alignment with sidebar's padding-top */
 }
 
 .resume-main-col > *:first-child,
 .resume-sidebar-col > *:first-child {
-    margin-top: 0 !important;
+  margin-top: 0 !important;
 }
 
 .resume-sidebar-col {
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--resume-section-spacing, 12px);
-    background-color: var(--resume-sidebar-bg, #2d3748);
-    color: var(--resume-sidebar-text, #ffffff);
-    padding: 18px;
-    border-radius: 6px;
-    box-sizing: border-box;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--resume-section-spacing, 12px);
+  background-color: var(--resume-sidebar-bg, #2d3748);
+  color: var(--resume-sidebar-text, #ffffff);
+  padding: 18px;
+  border-radius: 6px;
+  box-sizing: border-box;
 }
 
 /* Sidebar Specific Content Overrides */
 #resume-output .resume-sidebar-col h2 {
-    color: var(--resume-sidebar-headings, var(--resume-sidebar-text, #ffffff));
-    border-bottom: 1.5px solid var(--resume-color-accent, #0d9488);
-    margin-top: calc(var(--resume-section-spacing, 12px) * 0.5);
-    padding-bottom: 4px;
+  color: var(--resume-sidebar-headings, var(--resume-sidebar-text, #ffffff));
+  border-bottom: 1.5px solid var(--resume-color-accent, #0d9488);
+  margin-top: calc(var(--resume-section-spacing, 12px) * 0.5);
+  padding-bottom: 4px;
 }
 
 #resume-output .resume-sidebar-col h3 {
-    color: var(--resume-sidebar-headings, var(--resume-sidebar-text, #ffffff));
-    font-size: calc(var(--resume-font-size, 14px) * var(--resume-heading-scale, 1.6) * 0.75);
-    margin-top: calc(var(--resume-section-spacing, 12px) * 0.5);
-    margin-bottom: calc(var(--resume-section-spacing, 12px) * 0.6);
-    border-bottom: none;
-    padding-bottom: 0;
+  color: var(--resume-sidebar-headings, var(--resume-sidebar-text, #ffffff));
+  font-size: calc(var(--resume-font-size, 14px) * var(--resume-heading-scale, 1.6) * 0.75);
+  margin-top: calc(var(--resume-section-spacing, 12px) * 0.5);
+  margin-bottom: calc(var(--resume-section-spacing, 12px) * 0.6);
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 #resume-output .resume-sidebar-col p {
-    color: var(--resume-sidebar-text, #ffffff);
+  color: var(--resume-sidebar-text, #ffffff);
 }
 
 #resume-output .resume-sidebar-col strong {
-    color: var(--resume-sidebar-headings, var(--resume-sidebar-text, #ffffff));
+  color: var(--resume-sidebar-headings, var(--resume-sidebar-text, #ffffff));
 }
 
 #resume-output .resume-sidebar-col li {
-    color: var(--resume-sidebar-text, #ffffff);
+  color: var(--resume-sidebar-text, #ffffff);
 }
 
 #resume-output .resume-sidebar-col li::marker {
-    color: var(--resume-sidebar-text, #ffffff);
+  color: var(--resume-sidebar-text, #ffffff);
 }
 
 #resume-output .resume-sidebar-col a {
-    color: var(--resume-sidebar-text, #ffffff);
-    text-decoration: underline;
+  color: var(--resume-sidebar-text, #ffffff);
+  text-decoration: underline;
 }
 
 /* Resume Markdown HTML Output Elements Styling */
 
 #resume-output h1 {
-    font-family: var(--resume-font-family, 'Raleway', sans-serif);
-    font-size: calc(var(--resume-font-size, 14px) * var(--resume-heading-scale, 1.6) * 1.5);
-    color: var(--resume-color-headings, #1e293b);
-    font-weight: 800;
-    line-height: 1.15;
-    margin-top: 12px;
-    margin-bottom: 12px;
-    letter-spacing: -0.02em;
+  font-family: var(--resume-font-family, "Raleway", sans-serif);
+  font-size: calc(var(--resume-font-size, 14px) * var(--resume-heading-scale, 1.6) * 1.5);
+  color: var(--resume-color-headings, #1e293b);
+  font-weight: 800;
+  line-height: 1.15;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
 }
 
 #resume-output p {
-    font-size: var(--resume-font-size, 14px);
-    color: var(--resume-color-body, #334155);
+  font-size: var(--resume-font-size, 14px);
+  color: var(--resume-color-body, #334155);
 }
 
 /* Subtitles or roles (typically bold text right after h1) */
 #resume-output h1 + p strong,
 #resume-output h1 + p {
-    font-size: calc(var(--resume-font-size, 14px) * 1.05);
-    color: var(--resume-color-accent, #0d9488);
-    font-weight: 600;
+  font-size: calc(var(--resume-font-size, 14px) * 1.05);
+  color: var(--resume-color-accent, #0d9488);
+  font-weight: 600;
 }
 
 /* Contact Details Paragraph (e.g. [CONTACT : ...]) */
 #resume-output .resume-contact-bar {
-    font-size: calc(var(--resume-font-size, 14px) * 0.85);
-    color: var(--resume-color-links, #7c3aed);
-    background-color: rgba(0, 0, 0, 0.02);
-    border: 1px solid rgba(0, 0, 0, 0.04);
-    padding: 6px 12px;
-    border-radius: 4px;
-    margin-top: 8px;
-    margin-bottom: 16px;
-    display: block;
-    word-break: break-all;
+  font-size: calc(var(--resume-font-size, 14px) * 0.85);
+  color: var(--resume-color-links, #7c3aed);
+  background-color: rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  padding: 6px 12px;
+  border-radius: 4px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+  display: block;
+  word-break: break-all;
 }
 
 /* Links inside the document */
 #resume-output a {
-    color: var(--resume-color-links, #7c3aed);
-    text-decoration: none;
-    font-weight: 500;
-    transition: opacity 0.15s ease;
+  color: var(--resume-color-links, #7c3aed);
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.15s ease;
 }
 
 #resume-output a:hover {
-    text-decoration: underline;
-    opacity: 0.95;
+  text-decoration: underline;
+  opacity: 0.95;
 }
 
 /* Horizontal separators */
 #resume-output hr {
-    border: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    margin: 16px 0;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  margin: 16px 0;
 }
 
 /* Blockquotes (used for Summary Quotes) */
 #resume-output blockquote {
-    border-left: 3px solid var(--resume-color-accent, #0d9488);
-    padding-left: 14px;
-    margin: 16px 0;
-    font-style: italic;
-    color: var(--resume-color-body, #475569);
-    font-size: calc(var(--resume-font-size, 14px) * 1.02);
-    line-height: 1.5;
+  border-left: 3px solid var(--resume-color-accent, #0d9488);
+  padding-left: 14px;
+  margin: 16px 0;
+  font-style: italic;
+  color: var(--resume-color-body, #475569);
+  font-size: calc(var(--resume-font-size, 14px) * 1.02);
+  line-height: 1.5;
 }
 
 /* H2 Section Headings (e.g., ## EXPÉRIENCES CLÉS) and H3 headings in 1-column */
 #resume-output h2,
 #resume-output h3 {
-    font-family: var(--resume-font-family, 'Raleway', sans-serif);
-    font-size: calc(var(--resume-font-size, 14px) * var(--resume-heading-scale, 1.6));
-    color: var(--resume-color-headings, #1e293b);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-top: calc(var(--resume-section-spacing, 12px) * 1.8);
-    margin-bottom: calc(var(--resume-section-spacing, 12px) * 1.2);
-    border-bottom: 1.5px solid var(--resume-color-accent, #0d9488);
-    padding-bottom: 4px;
-    display: block;
+  font-family: var(--resume-font-family, "Raleway", sans-serif);
+  font-size: calc(var(--resume-font-size, 14px) * var(--resume-heading-scale, 1.6));
+  color: var(--resume-color-headings, #1e293b);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-top: calc(var(--resume-section-spacing, 12px) * 1.8);
+  margin-bottom: calc(var(--resume-section-spacing, 12px) * 1.2);
+  border-bottom: 1.5px solid var(--resume-color-accent, #0d9488);
+  padding-bottom: 4px;
+  display: block;
 }
 
 /* Sub-headings / job blocks (typically bold text for titles) */
 #resume-output strong {
-    font-weight: 700;
-    color: var(--resume-color-headings, #1e293b);
+  font-weight: 700;
+  color: var(--resume-color-headings, #1e293b);
 }
 
 /* Lists and Bullet Points - critical for ATS readability */
 #resume-output ul {
-    margin-left: 18px;
-    padding-left: 0;
+  margin-left: 18px;
+  padding-left: 0;
 }
 
 /* --- 1-COLUMN MODE SPACING (Direct children of #resume-output) --- */
 #resume-output > p {
-    margin-top: calc(var(--resume-section-spacing, 12px) * 0.8);
-    margin-bottom: 0;
+  margin-top: calc(var(--resume-section-spacing, 12px) * 0.8);
+  margin-bottom: 0;
 }
 
 #resume-output > ul {
-    margin-top: 4px;
-    margin-bottom: calc(var(--resume-section-spacing, 12px) * 0.8);
+  margin-top: 4px;
+  margin-bottom: calc(var(--resume-section-spacing, 12px) * 0.8);
 }
 
 /* --- 2-COLUMN MODE SPACING (Inside flex columns) --- */
 #resume-output .resume-main-col p,
 #resume-output .resume-sidebar-col p {
-    margin-top: 0;
-    margin-bottom: 0;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 #resume-output .resume-main-col ul,
 #resume-output .resume-sidebar-col ul {
-    margin-top: 0;
-    margin-bottom: 0;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 #resume-output .resume-main-col p + ul,
 #resume-output .resume-sidebar-col p + ul {
-    margin-top: calc(var(--resume-section-spacing, 12px) * -0.7);
+  margin-top: calc(var(--resume-section-spacing, 12px) * -0.7);
 }
 
 #resume-output li {
-    font-size: calc(var(--resume-font-size, 14px) * 0.96);
-    margin-bottom: 4px;
-    line-height: 1.45;
-    color: var(--resume-color-body, #334155);
-    /* Standard bullets only, no graphics */
-    list-style-type: disc;
+  font-size: calc(var(--resume-font-size, 14px) * 0.96);
+  margin-bottom: 4px;
+  line-height: 1.45;
+  color: var(--resume-color-body, #334155);
+  /* Standard bullets only, no graphics */
+  list-style-type: disc;
 }
 
 #resume-output li::marker {
-    color: var(--resume-color-accent, #0d9488);
+  color: var(--resume-color-accent, #0d9488);
 }
 
 /* Page Break Management */
@@ -296,214 +312,224 @@
 #resume-output h4,
 #resume-output h5,
 #resume-output h6 {
-    page-break-after: avoid !important;
-    break-after: avoid !important;
+  page-break-after: avoid !important;
+  break-after: avoid !important;
 }
 
 /* Ensure no page breaks inside job details or blocks in print */
-#resume-output p, 
-#resume-output li, 
+#resume-output p,
+#resume-output li,
 #resume-output h2,
 #resume-output h3 {
-    page-break-inside: avoid;
-    break-inside: avoid;
+  page-break-inside: avoid;
+  break-inside: avoid;
 }
 
 /* Custom directives styling matching markdownresume.app guide */
 .resume-accent {
-    color: var(--resume-color-accent, #0d9488);
-    font-weight: 600;
+  color: var(--resume-color-accent, #0d9488);
+  font-weight: 600;
 }
 
 .resume-muted {
-    color: #64748b;
-    font-size: 0.95em;
-    opacity: 0.85;
+  color: #64748b;
+  font-size: 0.95em;
+  opacity: 0.85;
 }
 
 /* ==========================================
    STRICT PRINT-TO-PDF STYLING OVERRIDES
    ========================================== */
 @media print {
-    * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
-    
-    html, body {
-        height: auto !important;
-        overflow: visible !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    
-    /* Let HTML padding handle the page margins for customizer control */
-    @page {
-        size: A4 portrait;
-        margin: 0;
-    }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
 
-    /* Hide entire builder UI */
-    body {
-        background: var(--resume-color-bg, #ffffff) !important;
-        font-size: var(--resume-font-size, 12px) !important;
-    }
-    
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 
+  /* Let HTML padding handle the page margins for customizer control */
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
 
-    .app-header, 
-    .panel:not(.preview-panel),
-    .panel-header,
-    .preview-controls,
-    .toast,
-    .toast-container,
-    .jobby-tooltip,
-    .cursor-radar,
-    .folded-controls-dock,
-    .floating-unfold-btn,
-    .modal-overlay,
-    .resize-handle {
-        display: none !important;
-    }
+  /* Hide entire builder UI */
+  body {
+    background: var(--resume-color-bg, #ffffff) !important;
+    font-size: var(--resume-font-size, 12px) !important;
+  }
 
-    .app-container {
-        display: block !important;
-        height: auto !important;
-        width: 100% !important;
-        background: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
+  .app-header,
+  .panel:not(.preview-panel),
+  .panel-header,
+  .preview-controls,
+  .toast,
+  .toast-container,
+  .jobby-tooltip,
+  .cursor-radar,
+  .folded-controls-dock,
+  .floating-unfold-btn,
+  .modal-overlay,
+  .resize-handle {
+    display: none !important;
+  }
 
-    .app-main {
-        display: block !important;
-        height: auto !important;
-        overflow: visible !important;
-        background: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
+  .app-container {
+    display: block !important;
+    height: auto !important;
+    width: 100% !important;
+    background: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 
-    .preview-panel {
-        display: block !important;
-        width: 100% !important;
-        height: auto !important;
-        border: none !important;
-        background: none !important;
-        overflow: visible !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
+  .app-main {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 
-    .preview-canvas-wrapper {
-        padding: 0 !important;
-        margin: 0 !important;
-        overflow: visible !important;
-        display: block !important;
-        background: none !important;
-    }
+  .preview-panel {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    border: none !important;
+    background: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 
-    .preview-canvas {
-        transform: none !important;
-        width: 100% !important;
-        height: auto !important;
-        display: block !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
+  .preview-canvas-wrapper {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+    background: none !important;
+  }
 
-    .a4-sheet.format-a4,
-    .a4-sheet {
-        width: 210mm !important;
-    }
-    .a4-sheet.format-letter,
-    .a4-sheet.letter-format {
-        width: 8.5in !important;
-    }
-    .a4-sheet.format-legal {
-        width: 8.5in !important;
-    }
-    .a4-sheet.format-a5 {
-        width: 148mm !important;
-    }
-    .a4-sheet.format-a4,
-    .a4-sheet.format-letter,
-    .a4-sheet.letter-format,
-    .a4-sheet.format-legal,
-    .a4-sheet.format-a5,
-    .a4-sheet {
-        display: block !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        padding: var(--resume-margin-y, 25px) var(--resume-margin-x, 30px) !important;
-        background: var(--resume-color-bg, #ffffff) !important;
-        color: var(--resume-color-body, #334155) !important;
-    }
-    
-    body.layout-2-column.sidebar-right .a4-sheet:not(.has-gradient):not(.has-shadow):not(.has-border) {
-        background: linear-gradient(to right, var(--resume-color-bg, #ffffff) var(--column-split-main, 58%), var(--resume-sidebar-bg, #2d3748) var(--column-split-main, 58%)) !important;
-    }
-    
-    body.layout-2-column.sidebar-left .a4-sheet:not(.has-gradient):not(.has-shadow):not(.has-border) {
-        background: linear-gradient(to right, var(--resume-sidebar-bg, #2d3748) var(--column-split-sidebar, 42%), var(--resume-color-bg, #ffffff) var(--column-split-sidebar, 42%)) !important;
-    }
+  .preview-canvas {
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 
-    /* Force the header background to remain solid to prevent layout gradient split */
-    .a4-sheet:not(.has-gradient):not(.has-shadow):not(.has-border) .resume-header {
-        background: var(--resume-color-bg, #ffffff) !important;
-        margin: calc(-1 * var(--resume-margin-y, 25px)) calc(-1 * var(--resume-margin-x, 30px)) 0 calc(-1 * var(--resume-margin-x, 30px)) !important;
-        padding: var(--resume-margin-y, 25px) var(--resume-margin-x, 30px) 10px var(--resume-margin-x, 30px) !important;
-        position: relative;
-        z-index: 2;
-    }
+  .a4-sheet.format-a4,
+  .a4-sheet {
+    width: 210mm !important;
+  }
+  .a4-sheet.format-letter,
+  .a4-sheet.letter-format {
+    width: 8.5in !important;
+  }
+  .a4-sheet.format-legal {
+    width: 8.5in !important;
+  }
+  .a4-sheet.format-a5 {
+    width: 148mm !important;
+  }
+  .a4-sheet.format-a4,
+  .a4-sheet.format-letter,
+  .a4-sheet.letter-format,
+  .a4-sheet.format-legal,
+  .a4-sheet.format-a5,
+  .a4-sheet {
+    display: block !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: var(--resume-margin-y, 25px) var(--resume-margin-x, 30px) !important;
+    background: var(--resume-color-bg, #ffffff) !important;
+    color: var(--resume-color-body, #334155) !important;
+  }
 
-    /* Print layout overrides for columns to prevent Chrome CSS Grid splitting bugs */
-    .resume-columns {
-        display: flex !important;
-        flex-direction: row !important;
-        gap: 20px !important;
-    }
-    .resume-columns.sidebar-left {
-        flex-direction: row-reverse !important;
-    }
-    .resume-main-col {
-        width: calc(var(--column-split-main, 58%) - 2%) !important;
-        flex-shrink: 0 !important;
-    }
-    .a4-sheet:not(.has-gradient) .resume-sidebar-col {
-        background: transparent !important;
-    }
-    .a4-sheet:not(.has-shadow) .resume-sidebar-col {
-        box-shadow: none !important;
-    }
+  body.layout-2-column.sidebar-right
+    .a4-sheet:not(.has-gradient):not(.has-shadow):not(.has-border) {
+    background: linear-gradient(
+      to right,
+      var(--resume-color-bg, #ffffff) var(--column-split-main, 58%),
+      var(--resume-sidebar-bg, #2d3748) var(--column-split-main, 58%)
+    ) !important;
+  }
 
-    .resume-sidebar-col {
-        width: calc(var(--column-split-sidebar, 42%) - 2%) !important;
-        flex-shrink: 0 !important;
-    }
+  body.layout-2-column.sidebar-left .a4-sheet:not(.has-gradient):not(.has-shadow):not(.has-border) {
+    background: linear-gradient(
+      to right,
+      var(--resume-sidebar-bg, #2d3748) var(--column-split-sidebar, 42%),
+      var(--resume-color-bg, #ffffff) var(--column-split-sidebar, 42%)
+    ) !important;
+  }
+
+  /* Force the header background to remain solid to prevent layout gradient split */
+  .a4-sheet:not(.has-gradient):not(.has-shadow):not(.has-border) .resume-header {
+    background: var(--resume-color-bg, #ffffff) !important;
+    margin: calc(-1 * var(--resume-margin-y, 25px)) calc(-1 * var(--resume-margin-x, 30px)) 0
+      calc(-1 * var(--resume-margin-x, 30px)) !important;
+    padding: var(--resume-margin-y, 25px) var(--resume-margin-x, 30px) 10px
+      var(--resume-margin-x, 30px) !important;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Print layout overrides for columns to prevent Chrome CSS Grid splitting bugs */
+  .resume-columns {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 20px !important;
+  }
+  .resume-columns.sidebar-left {
+    flex-direction: row-reverse !important;
+  }
+  .resume-main-col {
+    width: calc(var(--column-split-main, 58%) - 2%) !important;
+    flex-shrink: 0 !important;
+  }
+  .a4-sheet:not(.has-gradient) .resume-sidebar-col {
+    background: transparent !important;
+  }
+  .a4-sheet:not(.has-shadow) .resume-sidebar-col {
+    box-shadow: none !important;
+  }
+
+  .resume-sidebar-col {
+    width: calc(var(--column-split-sidebar, 42%) - 2%) !important;
+    flex-shrink: 0 !important;
+  }
 }
 
 /* Version Display Styles (Subtle & Small) */
 .resume-version-footer {
-    text-align: right;
-    font-size: calc(var(--resume-font-size, 14px) * 0.75);
-    color: var(--resume-color-body, #334155);
-    opacity: 0.5;
-    margin-top: 15px;
-    padding-top: 6px;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    width: 100%;
-    box-sizing: border-box;
+  text-align: right;
+  font-size: calc(var(--resume-font-size, 14px) * 0.75);
+  color: var(--resume-color-body, #334155);
+  opacity: 0.5;
+  margin-top: 15px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .resume-version-sidebar {
-    text-align: center;
-    font-size: calc(var(--resume-font-size, 14px) * 0.75);
-    color: var(--resume-sidebar-text, #ffffff);
-    opacity: 0.6;
-    margin-top: auto;
-    padding-top: 15px;
-    width: 100%;
-    box-sizing: border-box;
+  text-align: center;
+  font-size: calc(var(--resume-font-size, 14px) * 0.75);
+  color: var(--resume-sidebar-text, #ffffff);
+  opacity: 0.6;
+  margin-top: auto;
+  padding-top: 15px;
+  width: 100%;
+  box-sizing: border-box;
 }

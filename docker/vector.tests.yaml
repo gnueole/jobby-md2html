@@ -233,7 +233,7 @@ tests:
       - insert_at: "classify"
         type: "log"
         log_fields:
-          message: 'Recursive reference detected at #/properties/config/properties/tools/items/anyOf/1! Defaulting to any'
+          message: "Recursive reference detected at #/properties/config/properties/tools/items/anyOf/1! Defaulting to any"
     no_outputs_from:
       - "drop_noise"
 
