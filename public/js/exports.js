@@ -4,39 +4,39 @@
  * Refactored from app.js to modularize clipboard and download features.
  */
 
-import { showToast } from './utils.js';
+import { showToast } from "./utils.js";
 
 export function initExports({
-    btnCopyStandalone,
-    btnCopyCss,
-    btnCopyHtml,
-    btnDownloadMd,
-    resumeOutput,
-    getStyleConfig,
-    getTemplatesCssText,
-    getResumeOutputHtml,
-    getMarkdownInputValue,
-    getCurrentResumeTitle
+  btnCopyStandalone,
+  btnCopyCss,
+  btnCopyHtml,
+  btnDownloadMd,
+  resumeOutput,
+  getStyleConfig,
+  getTemplatesCssText,
+  getResumeOutputHtml,
+  getMarkdownInputValue,
+  getCurrentResumeTitle
 }) {
-    if (btnCopyStandalone) {
-        btnCopyStandalone.addEventListener('click', () => {
-            const styleConfig = getStyleConfig();
-            const templatesCssText = getTemplatesCssText();
-            const resumeOutputHtml = getResumeOutputHtml();
-            const filename = getCurrentResumeTitle();
+  if (btnCopyStandalone) {
+    btnCopyStandalone.addEventListener("click", () => {
+      const styleConfig = getStyleConfig();
+      const templatesCssText = getTemplatesCssText();
+      const resumeOutputHtml = getResumeOutputHtml();
+      const filename = getCurrentResumeTitle();
 
-            const format = styleConfig.pageFormat || 'A4';
-            const pageSizes = {
-                'letter': 'letter',
-                'legal': 'legal',
-                'a5': 'A5'
-            };
-            const pageSize = pageSizes[format] || 'A4';
+      const format = styleConfig.pageFormat || "A4";
+      const pageSizes = {
+        letter: "letter",
+        legal: "legal",
+        a5: "A5"
+      };
+      const pageSize = pageSizes[format] || "A4";
 
-            const resumeOutputClass = resumeOutput ? resumeOutput.className : "a4-sheet";
-            const resumeOutputStyle = resumeOutput ? resumeOutput.style.cssText : "";
+      const resumeOutputClass = resumeOutput ? resumeOutput.className : "a4-sheet";
+      const resumeOutputStyle = resumeOutput ? resumeOutput.style.cssText : "";
 
-            const inlineVariables = `
+      const inlineVariables = `
 :root {
     --resume-font-family: ${styleConfig.fontFamily};
     --resume-font-size: ${styleConfig.fontSize}px;
@@ -45,15 +45,15 @@ export function initExports({
     --resume-margin-x: ${styleConfig.marginX}px;
     --resume-margin-y: ${styleConfig.marginY}px;
     --resume-section-spacing: ${styleConfig.sectionSpacing}px;
-    --resume-color-bg: ${styleConfig.colorBg || '#ffffff'};
+    --resume-color-bg: ${styleConfig.colorBg || "#ffffff"};
     --resume-color-headings: ${styleConfig.colorHeadings};
     --resume-color-body: ${styleConfig.colorBody};
     --resume-color-links: ${styleConfig.colorLinks};
     --resume-color-accent: ${styleConfig.colorAccent};
-    --resume-sidebar-bg: ${styleConfig.sidebarBg || '#2d3748'};
-    --resume-sidebar-text: ${styleConfig.sidebarText || '#ffffff'};
+    --resume-sidebar-bg: ${styleConfig.sidebarBg || "#2d3748"};
+    --resume-sidebar-text: ${styleConfig.sidebarText || "#ffffff"};
 }`;
-            const standaloneHtml = `<!DOCTYPE html>
+      const standaloneHtml = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -130,18 +130,19 @@ export function initExports({
   </article>
 </body>
 </html>`;
-            navigator.clipboard.writeText(standaloneHtml)
-                .then(() => showToast("Standalone HTML document copied!"))
-                .catch(err => console.error(err));
-        });
-    }
+      navigator.clipboard
+        .writeText(standaloneHtml)
+        .then(() => showToast("Standalone HTML document copied!"))
+        .catch((err) => console.error(err));
+    });
+  }
 
-    if (btnCopyCss) {
-        btnCopyCss.addEventListener('click', () => {
-            const styleConfig = getStyleConfig();
-            const templatesCssText = getTemplatesCssText();
+  if (btnCopyCss) {
+    btnCopyCss.addEventListener("click", () => {
+      const styleConfig = getStyleConfig();
+      const templatesCssText = getTemplatesCssText();
 
-            const inlineVariables = `
+      const inlineVariables = `
 :root {
     --resume-font-family: ${styleConfig.fontFamily};
     --resume-font-size: ${styleConfig.fontSize}px;
@@ -150,47 +151,49 @@ export function initExports({
     --resume-margin-x: ${styleConfig.marginX}px;
     --resume-margin-y: ${styleConfig.marginY}px;
     --resume-section-spacing: ${styleConfig.sectionSpacing}px;
-    --resume-color-bg: ${styleConfig.colorBg || '#ffffff'};
+    --resume-color-bg: ${styleConfig.colorBg || "#ffffff"};
     --resume-color-headings: ${styleConfig.colorHeadings};
     --resume-color-body: ${styleConfig.colorBody};
     --resume-color-links: ${styleConfig.colorLinks};
     --resume-color-accent: ${styleConfig.colorAccent};
-    --resume-sidebar-bg: ${styleConfig.sidebarBg || '#2d3748'};
-    --resume-sidebar-text: ${styleConfig.sidebarText || '#ffffff'};
+    --resume-sidebar-bg: ${styleConfig.sidebarBg || "#2d3748"};
+    --resume-sidebar-text: ${styleConfig.sidebarText || "#ffffff"};
 }`;
-            const combinedCss = `${inlineVariables}\n\n${templatesCssText}`;
-            navigator.clipboard.writeText(combinedCss)
-                .then(() => showToast("Styles CSS copied!"))
-                .catch(err => console.error(err));
-        });
-    }
+      const combinedCss = `${inlineVariables}\n\n${templatesCssText}`;
+      navigator.clipboard
+        .writeText(combinedCss)
+        .then(() => showToast("Styles CSS copied!"))
+        .catch((err) => console.error(err));
+    });
+  }
 
-    if (btnCopyHtml) {
-        btnCopyHtml.addEventListener('click', () => {
-            const resumeOutputHtml = getResumeOutputHtml();
-            navigator.clipboard.writeText(resumeOutputHtml)
-                .then(() => showToast("Inner resume HTML copied!"))
-                .catch(err => console.error(err));
-        });
-    }
+  if (btnCopyHtml) {
+    btnCopyHtml.addEventListener("click", () => {
+      const resumeOutputHtml = getResumeOutputHtml();
+      navigator.clipboard
+        .writeText(resumeOutputHtml)
+        .then(() => showToast("Inner resume HTML copied!"))
+        .catch((err) => console.error(err));
+    });
+  }
 
-    if (btnDownloadMd) {
-        btnDownloadMd.addEventListener('click', () => {
-            const markdownInputValue = getMarkdownInputValue();
-            const filename = getCurrentResumeTitle();
+  if (btnDownloadMd) {
+    btnDownloadMd.addEventListener("click", () => {
+      const markdownInputValue = getMarkdownInputValue();
+      const filename = getCurrentResumeTitle();
 
-            const blob = new Blob([markdownInputValue], { type: 'text/markdown;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${filename}.md`;
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            }, 100);
-            showToast("Markdown download started!");
-        });
-    }
+      const blob = new Blob([markdownInputValue], { type: "text/markdown;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${filename}.md`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
+      showToast("Markdown download started!");
+    });
+  }
 }

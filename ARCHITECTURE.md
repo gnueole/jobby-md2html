@@ -33,7 +33,7 @@ This document details the system design, file structure, telemetry pipelines, an
 - `toolkit/test_*.js`: Playwright non-regression tests, run with `npm run test:contact`, `test:brackets`, `test:menus`, `test:overlay` and `test:contrast`. `toolkit/` also holds the n8n sync scripts.
 - `TODO.md`: Open work only; shipped changes live in `CHANGELOG.md`.
 
-*Note: Placing `resume.md` and `config.json` in the `public` directory allows you to version-control and distribute default templates via Git.*
+_Note: Placing `resume.md` and `config.json` in the `public` directory allows you to version-control and distribute default templates via Git._
 
 ---
 
@@ -84,24 +84,29 @@ flowchart TB
 ```
 
 ### 1. Friendly LinkedIn Scraper
-* **What it is:** A dynamic JavaScript bookmarklet that you drag into your browser bookmarks bar (generated under the **Developer** panel).
-* **How it works:** When viewing a job description on LinkedIn, click the bookmarklet. It scrapes the job title, company, job URL, and the full job description text, and instantly POSTs it to your local or production n8n webhook.
+
+- **What it is:** A dynamic JavaScript bookmarklet that you drag into your browser bookmarks bar (generated under the **Developer** panel).
+- **How it works:** When viewing a job description on LinkedIn, click the bookmarklet. It scrapes the job title, company, job URL, and the full job description text, and instantly POSTs it to your local or production n8n webhook.
 
 ### 2. Notion Databases & Late Fillup Template
+
 To manage your application history and personalize your CV, the system is backed by two primary Notion databases:
-* **Notion CV DB (Baseline):** Stores your baseline resume content in Markdown format, along with your default styling configurations (fonts, margins, spacing, and colors).
-* **Notion Collect Table (Jobs):** Acts as your inbox. This table automatically collects and logs the job listings sent by the LinkedIn bookmarklet (including scraped descriptions and URLs).
+
+- **Notion CV DB (Baseline):** Stores your baseline resume content in Markdown format, along with your default styling configurations (fonts, margins, spacing, and colors).
+- **Notion Collect Table (Jobs):** Acts as your inbox. This table automatically collects and logs the job listings sent by the LinkedIn bookmarklet (including scraped descriptions and URLs).
 
 ### 3. Notion Agent to Configure (AI Matching)
-* **What it is:** An n8n workflow coupled with an LLM (AI Agent) connected to your Notion workspace.
-* **How it works:** 
+
+- **What it is:** An n8n workflow coupled with an LLM (AI Agent) connected to your Notion workspace.
+- **How it works:**
   1. The agent triggers when a new job is added to the **Notion Collect Table**.
   2. It reads the job requirements and compares them against your baseline resume in the **Notion CV DB**.
   3. It automatically updates layout configurations (like adjusting margins to fit onto a single page, choosing professional font sizes, or tailoring accent words `:accent[...]` to match the job's keywords) and saves them back to the CV DB.
 
 ### 4. Button MD to PDF (Notion Action)
-* **What it is:** A button integrated directly inside your Notion workspace pages.
-* **How it works:** 
+
+- **What it is:** A button integrated directly inside your Notion workspace pages.
+- **How it works:**
   1. Clicking this button in Notion triggers an n8n workflow.
   2. The workflow fetches the personalized Markdown content and the HTML/CSS layout configuration from your **Notion CV DB**.
   3. It passes this data to the **Gotenberg PDF rendering engine** running in the container.
@@ -117,12 +122,15 @@ Jobby includes a lightweight telemetry pipeline to monitor editor performance, c
 - **Where it goes**: Events reach the Axiom `eole-telemetry` dataset through Vector, shared by every eole.me project. They used to go through n8n into a Notion database, which was retired in 1.13.0.
 
 ### Event Capture & Delivery
+
 1. **Event Capture:** The frontend editor captures key user events: session start, open/save file, copy Markdown, print PDF, the ATS scorecard (sent only when the score changes), opening the About and Help modals, the tutorial (start, complete, replay, exit), copying the AI prompt (with its `source`: header, empty_state, help or about) and a pasted AI answer unwrapped. Nothing is sent in development or when the user opts out.
 2. **Secure Proxy:** Events are POSTed to the local `/api/telemetry` endpoint, which adds `application: 'jobby'` and the environment, then forwards them. The event name goes out in snake_case (`event_type`), the vocabulary shared by all projects.
 3. **Vector → Axiom:** Vector normalises legacy field names at ingest and ships the events to the `eole-telemetry` dataset.
 
 ### Telemetry Configuration
+
 The forwarding address is read from `N8N_TELEMETRY_WEBHOOK_URL`, a name kept from the n8n era, and defaults to the Vector container. `server.js` also has an optional second forward, `VECTOR_TELEMETRY_URL`.
+
 ```env
 N8N_TELEMETRY_WEBHOOK_URL="http://vector:8080"
 ```
@@ -134,13 +142,16 @@ N8N_TELEMETRY_WEBHOOK_URL="http://vector:8080"
 Jobby includes a secure, interactive feedback collection system that allows users to submit suggestions, bug reports, and ratings directly from the editor header.
 
 ### How It Works
+
 1. **Interactive Form:** Users click the **Feedback** button in Jobby's header actions to open a dialog form collecting name, email (optional), rating stars, feedback category (Comment, Improvement, Bug), and description text.
 2. **Secure Proxy:** Submissions are POSTed to the local `/api/feedback` endpoint. This acts as a proxy, forwarding events to n8n without exposing credentials to the client.
 3. **n8n Workflow:** A dedicated self-hosted n8n workflow (`n8n/jobby-feedback.json`) is triggered via a webhook.
 4. **Notion Database:** The n8n workflow records the feedback details in a dedicated Notion Database called **Jobby Feedback**.
 
 ### Feedback Configuration
+
 To activate the feedback pipeline, ensure `N8N_FEEDBACK_WEBHOOK_URL` is set in your environment:
+
 ```env
 N8N_FEEDBACK_WEBHOOK_URL="http://localhost:5678/webhook/feedback"
 ```
@@ -168,22 +179,26 @@ To monitor errors and logs, the system integrates **Vector** as a container log 
 To ensure logs from different environments (production, test, development) are kept completely separate—even when running on the same physical Docker daemon/host—we enforce two layers of segregation:
 
 ### 1. HTTP Endpoint Segregation (Axiom Datasets)
+
 Each environment should write to its own separate dataset in Axiom. This is configured via the `AXIOM_DATASET` variable in the environment file:
-* **Production (`.env.prod`):**
+
+- **Production (`.env.prod`):**
   ```env
   AXIOM_DATASET="your-dataset-name"
   AXIOM_TOKEN="your-axiom-token"
   ```
-* **Test/Staging:**
+- **Test/Staging:**
   ```env
   AXIOM_DATASET="your-dataset-name-test"
   AXIOM_TOKEN="your-axiom-token"
   ```
 
 ### 2. Docker Daemon Log Filtering (Vector Project Isolation)
+
 Since Vector mounts `/var/run/docker.sock` to listen to all container stdout/stderr events on the host, a single Vector agent would normally capture and forward logs for every container on the host indiscriminately.
 
 To prevent cross-environment log mixing on shared hosts:
+
 1. All containers are associated with their respective Docker Compose project.
 2. Vector’s configuration (`docker/vector.yaml`) contains a filter transform that matches the container’s Docker Compose project label against the current stack's name:
    ```yaml

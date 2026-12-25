@@ -2,9 +2,9 @@ name: CI Quality Checks
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
 
 jobs:
   quality:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
@@ -28,7 +28,5 @@ jobs:
       - name: Lint JavaScript & CSS
         run: npm run lint
 
-      # Formatting of scripts/ and public/bricks/ is checked by `npm run lint`.
-      # The former step ran `prettier --write . --check`, which rewrote the
-      # files before checking them and so always passed. The whole repository
-      # is not Prettier-clean yet (`npm run format:check` lists the files).
+      - name: Check formatting
+        run: npm run format:check

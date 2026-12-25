@@ -7,6 +7,7 @@ Thank you for your interest in contributing to Jobby! Follow these guidelines to
 ## 🛠️ Development Philosophy
 
 Jobby is built to be fast, self-contained, and highly maintainable:
+
 - **No JS Build Step**: Jobby uses native browser ES Modules. No Webpack, Vite, rollup, or Babel configurations are needed. Keep JS modular and simple.
 - **Vanilla CSS**: Global styling and canvas layouts are managed purely using Vanilla CSS. CSS variables (`--variable-name`) are preferred to support live slider customizers.
 - **Minimal Server footprint**: The Node.js server (`server.js`) utilizes native APIs with zero external npm dependencies. Do not add npm packages unless absolutely necessary.
@@ -32,7 +33,7 @@ Jobby utilizes a client-side translation engine in [public/js/i18n.js](file:///c
 
 1. **Register the Language**: Open `public/js/i18n.js` and append the language code to the `supportedLanguages` array:
    ```javascript
-   const supportedLanguages = ['en', 'fr', 'cs', 'es', 'it', 'de', 'ro', 'pt'];
+   const supportedLanguages = ["en", "fr", "cs", "es", "it", "de", "ro", "pt"];
    ```
 2. **Create Translation Dictionary**: Create a new file at `public/locales/pt.json` and copy keys from `public/locales/en.json` to translate them.
 3. **Create Sample Resume Template**: Create a default sample resume template in that language at `public/sample.pt.md` (e.g., translating the placeholders and section headers so the resume defaults load correctly).

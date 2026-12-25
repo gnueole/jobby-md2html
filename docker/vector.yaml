@@ -244,7 +244,7 @@ transforms:
     type: "filter"
     inputs:
       - "classify"
-    condition: '.drop != true'
+    condition: ".drop != true"
 
   # Telemetry used to go from the HTTP source straight to the sink: nothing
   # normalised it, so every application had picked its own vocabulary. Over 552
