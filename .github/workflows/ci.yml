@@ -28,5 +28,7 @@ jobs:
       - name: Lint JavaScript & CSS
         run: npm run lint
 
-      - name: Check Formatting
-        run: npm run format -- --check
+      # Formatting of scripts/ and public/bricks/ is checked by `npm run lint`.
+      # The former step ran `prettier --write . --check`, which rewrote the
+      # files before checking them and so always passed. The whole repository
+      # is not Prettier-clean yet (`npm run format:check` lists the files).

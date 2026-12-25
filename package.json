@@ -7,6 +7,7 @@
     "dev": "node server.js",
     "lint": "eslint \"public/**/*.js\" && prettier --check \"scripts/**/*.js\" \"public/bricks/*.html\"",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "validate:i18n": "node scripts/validate_i18n.js",
     "test:contact": "node toolkit/test_contact_line.js",
     "test:contrast": "node toolkit/test_contrast.js",
