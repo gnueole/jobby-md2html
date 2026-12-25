@@ -258,9 +258,21 @@
 
     <script>
         async function runSync() {
-            const params = new URLSearchParams(window.location.search);
+            // New bookmarklets put their data after '#', which never reaches a
+            // server log, and carry no token: it comes from this origin's
+            // localStorage, filled by the Developer panel. Old bookmarklets used
+            // the query string with the token in it: still read, then rewritten
+            // as a '#' address without the token, so Retry keeps working.
+            const fromHash = window.location.hash.length > 1;
+            const params = new URLSearchParams(fromHash ? window.location.hash.slice(1) : window.location.search);
+            const env = params.get('env') === 'dev' ? 'dev' : 'prod';
+            const token = localStorage.getItem(`${env}_webhook_token`) || params.get('token') || '';
+            if (!fromHash) {
+                params.delete('token');
+                params.set('env', env);
+                history.replaceState(null, '', `${window.location.pathname}#${params.toString()}`);
+            }
             const webhookUrl = params.get('webhookUrl');
-            const token = params.get('token');
             
             const jobTitle = params.get('job_title') || '';
             const company = params.get('company') || '';
@@ -277,6 +289,11 @@
 
             if (!webhookUrl) {
                 showError("Configuration Missing", "No Webhook URL was supplied. Make sure you configured the Webhook URL in Jobby Developer Tools.");
+                return;
+            }
+
+            if (!token) {
+                showError("Token Missing", `No ${env} webhook token is saved in this browser. Open Jobby Developer Tools here, paste the token, save, then retry.`);
                 return;
             }
 

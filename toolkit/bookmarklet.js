@@ -3,11 +3,12 @@
  * 
  * To use this bookmarklet:
  * 1. Open Jobby Developer Tools modal.
- * 2. Configure your n8n Webhook URL and Token.
+ * 2. Configure your n8n Webhook URL and Token. The token stays in the
+ *    editor's localStorage: the bookmarklet never carries it.
  * 3. Drag the compiled bookmarklet link to your bookmarks bar.
  */
 (function(){
-    const token = "{{TOKEN}}";
+    const env = "{{ENV}}";
     const webhookUrl = "{{WEBHOOK_URL}}";
     const editorOrigin = "{{EDITOR_ORIGIN}}";
 
@@ -66,7 +67,7 @@
     const shortDesc = encodeURIComponent(description.substring(0, 1800));
 
     /* 3. Routage vers le helper de synchronisation Jobby */
-    const helperUrl = `${editorOrigin}/bookmarklet-helper.html?webhookUrl=${encodeURIComponent(webhookUrl)}&token=${encodeURIComponent(token)}&job_title=${title}&company=${company}&job_url=${jobUrl}&job_description=${shortDesc}`;
+    const helperUrl = `${editorOrigin}/bookmarklet-helper.html#env=${env}&webhookUrl=${encodeURIComponent(webhookUrl)}&job_title=${title}&company=${company}&job_url=${jobUrl}&job_description=${shortDesc}`;
     
     window.open(helperUrl, '_blank');
 })();
